@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ShopEase | Home</title>
+
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;700&display=swap" rel="stylesheet">
+
+<style>
+*{margin:0;padding:0;box-sizing:border-box;}
+
+body{
+font-family:'Poppins',sans-serif;
+background:linear-gradient(135deg,#0f2027,#203a43,#2c5364);
+color:white;
+}
+
+header{
+display:flex;
+justify-content:space-between;
+align-items:center;
+padding:20px 40px;
+background:rgba(0,0,0,0.7);
+}
+
+.logo{
+font-size:24px;
+font-weight:700;
+color:#ffd700;
+}
+
+.right{
+display:flex;
+align-items:center;
+gap:15px;
+}
+
+.cart{
+color:white;
+text-decoration:none;
+position:relative;
+}
+
+.cart span{
+background:red;
+padding:3px 8px;
+border-radius:50%;
+font-size:12px;
+position:absolute;
+top:-8px;
+right:-12px;
+}
+
+.logout-btn{
+background:red;
+color:white;
+padding:6px 12px;
+border:none;
+border-radius:6px;
+cursor:pointer;
+}
+
+.products{
+display:grid;
+grid-template-columns:repeat(auto-fit,minmax(220px,1fr));
+gap:25px;
+padding:40px;
+}
+
+.card{
+background:rgba(255,255,255,0.1);
+padding:20px;
+border-radius:15px;
+text-align:center;
+transition:0.3s;
+}
+
+.card:hover{
+transform:translateY(-5px);
+}
+
+.card img{
+width:100%;
+height:150px;
+object-fit:contain;
+}
+
+.price{
+color:#ffd700;
+font-weight:600;
+margin:8px 0;
+}
+
+.card button{
+padding:8px 15px;
+border:none;
+border-radius:20px;
+background:#ffd700;
+cursor:pointer;
+font-weight:600;
+}
+
+footer{
+text-align:center;
+padding:20px;
+background:black;
+margin-top:20px;
+}
+</style>
+</head>
+
+<body>
+
+<header>
+<div class="logo">ShopEase</div>
+
+<div class="right">
+<a href="cart.html" class="cart">
+Cart <span id="cart-count">0</span>
+</a>
+<button class="logout-btn" onclick="logout()">Logout</button>
+</div>
+</header>
+
+<section class="products" id="products"></section>
+
+<footer>
+© 2025 ShopEase | Developed by Harshit & Mayank Brother's
+</footer>
+
+<script>
+
+/* ================= LOGIN CHECK ================= */
+
+document.addEventListener("DOMContentLoaded", function(){
+
+if(localStorage.getItem("userLoggedIn") !== "true"){
+window.location.href = "login.html";
+return;
+}
+
+displayProducts();
+updateCartCount();
+
+});
+
+/* ================= PRODUCTS ================= */
+
+const products=[
+{id:1,name:"Basmati Rice",price:120,img:"https://cdn.pixabay.com/photo/2017/06/02/18/24/rice-2363519_1280.jpg"},
+{id:2,name:"Milk",price:60,img:"https://cdn.pixabay.com/photo/2016/08/30/17/13/milk-1632118_1280.jpg"},
+{id:3,name:"Potato",price:30,img:"https://cdn.pixabay.com/photo/2016/07/21/09/50/potatoes-1531302_1280.jpg"},
+{id:4,name:"Mustard Oil",price:160,img:"https://cdn.pixabay.com/photo/2016/11/29/04/17/oil-1868840_1280.jpg"}
+];
+
+function displayProducts(){
+const container=document.getElementById("products");
+container.innerHTML="";
+
+products.forEach(p=>{
+container.innerHTML+=`
+<div class="card">
+<img src="${p.img}">
+<h3>${p.name}</h3>
+<p class="price">₹${p.price}</p>
+<button onclick="addToCart(${p.id})">Add to Cart</button>
+</div>`;
+});
+}
+
+/* ================= CART ================= */
+
+function getCart(){
+return JSON.parse(localStorage.getItem("cart")) || [];
+}
+
+function setCart(cart){
+localStorage.setItem("cart", JSON.stringify(cart));
+updateCartCount();
+}
+
+function addToCart(id){
+let cart=getCart();
+let item=cart.find(p=>p.id===id);
+
+if(item){
+item.qty += 1;
+}else{
+let product=products.find(p=>p.id===id);
+cart.push({...product, qty:1});
+}
+
+setCart(cart);
+alert("Item Added to Cart!");
+}
+
+function updateCartCount(){
+let cart=getCart();
+let total=cart.reduce((sum,item)=>sum+item.qty,0);
+document.getElementById("cart-count").innerText=total;
+}
+
+/* ================= LOGOUT ================= */
+
+function logout(){
+localStorage.removeItem("userLoggedIn");
+window.location.href="login.html";
+}
+
+</script>
+
+</body>
+</html>
